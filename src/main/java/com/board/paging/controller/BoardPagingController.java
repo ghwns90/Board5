@@ -1,5 +1,6 @@
 package com.board.paging.controller;
 
+import java.text.MessageFormat;
 import java.util.Collections;
 import java.util.List;
 
@@ -151,4 +152,59 @@ public class BoardPagingController {
 		mv.setViewName("boardpaging/view");
 		return mv;
 	}
+	
+	@RequestMapping("/BoardPaging/Delete")
+	public ModelAndView delete(String idx, String menu_id, int nowpage) {
+		
+		// 넘어온 idx로 게시글을 삭제
+		boardPagingMapper.deleteBoard(idx);
+		
+		ModelAndView mv = new ModelAndView();
+		String fmt = "/BoardPaging/List?menu_id={0}&nowpage={1}";
+		String loc = MessageFormat.format(fmt, menu_id, nowpage);
+		mv.setViewName(loc);
+		return mv;
+	}
+	
+	@RequestMapping("/BoardPaging/UpdateForm")
+	public ModelAndView updateForm(int idx, String menu_id, int nowpage) {
+		
+		List<MenuDTO> menuList = menuMapper.getMenuList();
+		
+		// 넘겨줄 현재 메뉴의 정보
+		MenuDTO mDTO = new MenuDTO();
+		mDTO.setMenu_id(menu_id);
+		MenuDTO menuDTO = menuMapper.getMenu(mDTO);
+		
+		// 넘어온 글번호로 수정할 게시글을 조회
+		BoardDTO board = boardPagingMapper.getBoardByIdx(idx);
+		
+		//board Content \n -> <br>
+		
+		ModelAndView mv = new ModelAndView();
+		mv.addObject("menuList", menuList);
+		mv.addObject("board", board);
+		mv.addObject("menuDTO", menuDTO);
+		mv.addObject("nowpage", nowpage);
+		mv.setViewName("boardpaging/update");
+		return mv;
+	}
+	
+	
+	
+	@RequestMapping("/BoardPaging/Update")
+	public ModelAndView update(int nowpage, BoardDTO boardDTO) {
+		
+		// 넘어온 정보로 idx 번의 Board data를 수정한다
+		boardPagingMapper.updateBoard(boardDTO);
+		
+		ModelAndView mv = new ModelAndView();
+		String fmt = "redirect:/BoardPaging/List?menu_id={0}&nowpage={1}";
+		String loc = MessageFormat.format(fmt, boardDTO.getMenu_id(), nowpage);
+		mv.setViewName(loc);
+		
+		return mv;
+		
+	}
+	
 }
